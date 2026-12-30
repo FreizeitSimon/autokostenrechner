@@ -10,7 +10,7 @@
     (function () {
       var params = new URLSearchParams(location.search);
       var lang = params.get("lang");
-      if (lang === "en" || (!lang && localStorage.getItem("autokosten:lang") === "en")) {
+      if (lang === "en" || (!lang && localStorage.getItem("autokosten:lang") === "de")) {
         document.documentElement.lang = "en";
       }
     })();
