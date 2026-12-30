@@ -1072,9 +1072,6 @@ html.consent-offen body{overflow:hidden}
              data-ad-slot="8911380327"
              data-ad-format="auto"
              data-full-width-responsive="true"></ins>
-        <script>
-             (adsbygoogle = window.adsbygoogle || []).push({});
-        </script>
       </div>
 
       <button class="btn primary gross" type="button" data-berechnen id="berechnen-btn" data-en="Calculate">Berechnen</button>
@@ -1082,6 +1079,10 @@ html.consent-offen body{overflow:hidden}
     </div>
     <div class="btnrow">
       <button class="btn" id="reset-all" type="button" data-en="Reset everything to defaults">Alles auf Standard zurücksetzen</button>
+    </div>
+    <div class="test-actions">
+      <button class="btn" type="button" id="btn-load-demo">Testfahrzeuge laden</button>
+      <button class="btn" type="button" id="btn-clear-vehicles">Fahrzeuge leeren</button>
     </div>
   </div>
 
@@ -1304,12 +1305,42 @@ html.consent-offen body{overflow:hidden}
     s.src = "https://www.googletagmanager.com/gtag/js?id=" + GA_ID;
     document.head.appendChild(s);
   }
+  function pushAdSlots(){
+    var slots = document.querySelectorAll(".adsense-wrapper ins.adsbygoogle");
+    Array.prototype.forEach.call(slots, function(ins){
+      if(ins.getAttribute("data-ak-pushed") === "1") return;
+      var wrapper = ins.closest ? ins.closest(".adsense-wrapper") : null;
+      if(wrapper && wrapper.hidden) return;
+      try {
+        (window.adsbygoogle = window.adsbygoogle || []).push({});
+        ins.setAttribute("data-ak-pushed", "1");
+      } catch(e){}
+    });
+  }
+
   function ladeWerbung(){
-    if(window.__akAds) return; window.__akAds = true;
     Array.prototype.forEach.call(document.querySelectorAll(".adsense-wrapper"), function(w){ w.hidden = false; });
-    var s = document.createElement("script"); s.async = true; s.crossOrigin = "anonymous";
-    s.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" + ADS_CLIENT;
-    document.head.appendChild(s);
+
+    if(window.__akAdsReady){
+      pushAdSlots();
+      return;
+    }
+
+    if(!window.__akAdsLoading){
+      window.__akAdsLoading = true;
+      var s = document.createElement("script");
+      s.async = true;
+      s.crossOrigin = "anonymous";
+      s.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" + ADS_CLIENT;
+      s.onload = function(){
+        window.__akAdsReady = true;
+        pushAdSlots();
+      };
+      s.onerror = function(){
+        window.__akAdsLoading = false;
+      };
+      document.head.appendChild(s);
+    }
   }
   // Widerruf: Google-Cookies dieser Seite löschen und neu laden, damit nichts mehr läuft
   function googleCookiesLoeschen(){
@@ -1580,6 +1611,31 @@ function stdWertArt(art, k){
 const stdWert = (v, k) => stdWertArt(v.art, k);
 const ART_FELDER = ["verbrauch","steuer","service","garFzg","garAntrieb","aPV","aHeim","aAC","aDC","kurveWirkung"];
 
+const STORAGE_KEY_VEHICLES = "autokosten:fahrzeuge";
+const DEMO_VEHICLES = [
+  {
+    name: "VW ID.3 Pro (Test-E-Auto)",
+    art: "elektro",
+    kaufpreis: 41500,
+    verbrauch: 16.5,
+    steuer: 0,
+    versicherung: 890,
+    service: 450,
+    restwertModus: "eur",
+    restwertEur: 21000
+  },
+  {
+    name: "Škoda Octavia Combi 1.5 TSI (Test-Benziner)",
+    art: "benzin",
+    kaufpreis: 34900,
+    verbrauch: 5.8,
+    steuer: 128,
+    versicherung: 780,
+    service: 720,
+    restwertModus: "eur",
+    restwertEur: 17500
+  }
+];
 /* e:1 = auch im Modus Einfach sichtbar; alle anderen Felder nur im Modus Detailliert */
 const VF = {
   basis:[
@@ -5199,6 +5255,24 @@ window.__selftest = function(){
     OK: Math.abs(got-exp) < Math.max(0.05, Math.abs(exp)*1e-6) ? "PASS":"FAIL"})));
   return t.every(([n,got,exp])=>Math.abs(got-exp) < Math.max(0.05, Math.abs(exp)*1e-6));
 };
+  function setVehiclesAndRefresh(list){
+  vehicles.length = 0;
+  list.forEach(item => vehicles.push(mkVehicle(item)));
+  try {
+    if(list.length) localStorage.setItem(STORAGE_KEY_VEHICLES, JSON.stringify(vehicles));
+    else localStorage.removeItem(STORAGE_KEY_VEHICLES);
+  } catch(e){}
+  if(typeof renderVehicles === "function") renderVehicles();
+  if(typeof autosave === "function") autosave();
+}
+
+document.getElementById("btn-load-demo")?.addEventListener("click", () => {
+  setVehiclesAndRefresh(DEMO_VEHICLES);
+});
+
+document.getElementById("btn-clear-vehicles")?.addEventListener("click", () => {
+  setVehiclesAndRefresh([]);
+});
 })();
 </script>
 
