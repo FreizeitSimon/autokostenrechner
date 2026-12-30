@@ -16,7 +16,7 @@
 
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <link rel="stylesheet" href="/style.css" />
+  <link rel="stylesheet" href="./style.css" />
   <title>Autokosten-Rechner</title>
   <script>
   /* Sprache vor allem anderen festlegen: ?lang=en|de in der Adresse oder die gespeicherte Wahl
@@ -1093,11 +1093,32 @@ const ART_STD = {
   phev:   { verbrauch:6.5, steuer:40 },       // Kfz-Steuer niedrig wegen des geringen CO₂-Normwerts
   elektro:{ verbrauch:17, steuer:0, garFzg:4, garAntrieb:8 }   // E-Auto: steuerfrei, 4 + 8 Jahre Garantie
 };
+let vehicles = startFahrzeuge();
+
+const ART_NAME = {
+  benzin: TT("Benziner", "Petrol car"),
+  diesel: TT("Diesel", "Diesel"),
+  lpg: TT("Autogas", "LPG car"),
+  hybrid: TT("Hybrid", "Hybrid"),
+  phev: TT("Plug-in-Hybrid", "Plug-in hybrid"),
+  elektro: TT("Elektroauto", "Electric car")
+};
+
+function neuesFahrzeug(art){
+  if(vehicles.length >= MAX_FZG) return null;
+  const basis = ART_NAME[art] || TT("Fahrzeug", "Vehicle");
+  let name = basis, n = 2;
+  while(vehicles.some(v => v.name === name)) name = basis + " " + (n++);
+  const v = mkVehicle({name});
+  setzeArt(v, art);
+  vehicles.push(v);
+  return v;
+}
+
 function stdWertArt(art, k){
-  // Ladeanteile beim E-Auto und Plug-in-Hybrid, je nachdem ob eine PV-Anlage da ist
   if((art === "elektro" || art === "phev") && ["aPV","aHeim","aAC","aDC"].includes(k))
     return {aPV:G.pv ? 35 : 0, aHeim:G.pv ? 50 : 85, aAC:5, aDC:10}[k];
-  if(art === "elektro" && k === "kurveWirkung") return Math.round(KURVE_EV*100);   // Verschleißkurve gedämpft
+  if(art === "elektro" && k === "kurveWirkung") return Math.round(KURVE_EV*100);
   const a = ART_STD[art];
   return (a && a[k] !== undefined) ? a[k] : VDEF[k];
 }
@@ -1182,7 +1203,6 @@ function initDefaultVehicles(){
     return;
   }
 
-  // Erster Besuch (oder noch nichts gespeichert): Testfahrzeuge wie geklickt laden
   setVehiclesAndRefresh(DEMO_VEHICLES, { isDemo: true });
 }
 
@@ -1303,19 +1323,7 @@ function mkVehicle(over){
 /* Beim ersten Besuch ist kein Fahrzeug angelegt — die Kachel „Fahrzeug hinzufügen“
    steht dann groß unter der Überschrift.                                          */
 function startFahrzeuge(){ return []; }
-let vehicles = startFahrzeuge();
 
-const ART_NAME = {benzin:TT("Benziner","Petrol car"), diesel:TT("Diesel","Diesel"), lpg:TT("Autogas","LPG car"), hybrid:TT("Hybrid","Hybrid"), phev:TT("Plug-in-Hybrid","Plug-in hybrid"), elektro:TT("Elektroauto","Electric car")};
-function neuesFahrzeug(art){
-  if(vehicles.length >= MAX_FZG) return null;
-  const basis = ART_NAME[art] || TT("Fahrzeug","Vehicle");
-  let name = basis, n = 2;
-  while(vehicles.some(v => v.name === name)) name = basis + " " + (n++);
-  const v = mkVehicle({name});
-  setzeArt(v, art);
-  vehicles.push(v);
-  return v;
-}
 
 /* ============================================================
    Rechenkern
@@ -4814,24 +4822,7 @@ window.__selftest = function(){
     OK: Math.abs(got-exp) < Math.max(0.05, Math.abs(exp)*1e-6) ? "PASS":"FAIL"})));
   return t.every(([n,got,exp])=>Math.abs(got-exp) < Math.max(0.05, Math.abs(exp)*1e-6));
 };
-  function setVehiclesAndRefresh(list){
-  vehicles.length = 0;
-  list.forEach(item => vehicles.push(mkVehicle(item)));
-  try {
-    if(list.length) localStorage.setItem(STORAGE_KEY_VEHICLES, JSON.stringify(vehicles));
-    else localStorage.removeItem(STORAGE_KEY_VEHICLES);
-  } catch(e){}
-  if(typeof renderVehicles === "function") renderVehicles();
-  if(typeof autosave === "function") autosave();
-}
-
-document.getElementById("btn-load-demo")?.addEventListener("click", () => {
-  setVehiclesAndRefresh(DEMO_VEHICLES);
-});
-
-document.getElementById("btn-clear-vehicles")?.addEventListener("click", () => {
-  setVehiclesAndRefresh([]);
-});
+  
 })();
 </script>
 
