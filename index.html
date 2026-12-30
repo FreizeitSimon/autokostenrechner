@@ -1214,7 +1214,6 @@ document.getElementById("btn-clear-vehicles")?.addEventListener("click", () => {
   setVehiclesAndRefresh([], { fromUserClear: true, isDemo: false });
 });
 
-initDefaultVehicles();
 /* e:1 = auch im Modus Einfach sichtbar; alle anderen Felder nur im Modus Detailliert */
 const VF = {
   basis:[
@@ -4480,7 +4479,7 @@ window.__selftest = function(){
     OK: Math.abs(got-exp) < Math.max(0.05, Math.abs(exp)*1e-6) ? "PASS":"FAIL"})));
   return t.every(([n,got,exp])=>Math.abs(got-exp) < Math.max(0.05, Math.abs(exp)*1e-6));
 };
-  
+  initDefaultVehicles();
 })();
 </script>
 
