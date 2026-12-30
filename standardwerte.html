@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Standardwerte – Autokosten-Rechner</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --panel: #ffffff;
+      --ink: #1a1d21;
+      --ink-2: #4a515a;
+      --ink-3: #6c7480;
+      --line: #dfe3e8;
+      --accent: #0f62fe;
+    }
+    body {
+      margin: 0;
+      padding: 24px 16px;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+    }
+    .wrap {
+      max-width: 820px;
+      margin: 0 auto;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 24px 28px;
+    }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+    .btn {
+      display: inline-block;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .btn:hover { background: #f0f2f5; }
+    h3 { margin: 20px 0 10px; font-size: 18px; }
+    ul { padding-left: 20px; margin: 0 0 12px; }
+    li { margin-bottom: 8px; color: var(--ink-2); }
+    li strong { color: var(--ink); }
+    .hint { color: var(--ink-3); font-size: 12.5px; margin-top: 18px; }
+  </style>
+  <script>
+    // Sprache aus ?lang=en oder lokalem Speicher übernehmen
+    (function () {
+      var params = new URLSearchParams(location.search);
+      var lang = params.get("lang");
+      if (lang === "en" || (!lang && localStorage.getItem("autokosten:lang") === "en")) {
+        document.documentElement.lang = "en";
+      }
+    })();
+  </script>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <a href="index.html" class="btn" id="back-btn">&larr; Zurück zum Rechner</a>
+      <button type="button" class="btn" id="lang-btn">English</button>
+    </div>
+
+    <div id="content"></div>
+  </div>
+
+  <script>
+    const METHOD_DE = `
+      <h3>Herkunft der Standardwerte (Stand September 2026)</h3>
+      <ul>
+        <li><strong>Super E10 2,31 €/l, Diesel 2,47 €/l</strong> — ADAC-Tagesdurchschnitt vom 17.09.2026, beides Allzeithochs. Super E5 liegt rund 5–6 ct darüber.</li>
+        <li><strong>Haushaltsstrom 0,32 €/kWh</strong> — zwischen dem BDEW-Durchschnitt über alle Verträge (37,0 ct) und dem aktuellen Bestandskundenschnitt (31,1 ct). Trag deinen eigenen Arbeitspreis ein.</li>
+        <li><strong>Einspeisevergütung 32 ct/kWh, noch 5 Jahre</strong> — eingestellt auf eine Anlage mit Inbetriebnahme 2011. Die Vergütung läuft 20 volle Kalenderjahre plus das Inbetriebnahmejahr, endet also zum 31.12.2031. Danach greift die Anschlussregelung zum Jahresmarktwert Solar (2025: 4,51 ct/kWh, abzüglich Vermarktungskosten), gültig bis Ende 2032. Für <em>Neuanlagen</em> gelten dagegen 7,70 ct/kWh Überschusseinspeisung bis 10 kWp (Inbetriebnahme 01.08.2026 bis 31.01.2027) — wer eine neue Anlage rechnet, trägt diesen Wert ein und setzt die Restlaufzeit auf 20.</li>
+        <li><strong>Schnellladen 0,59 €/kWh, AC 0,49 €/kWh</strong> — unter 50 ct gibt es unterwegs laut ADAC selten Strom; ad hoc ohne Vertrag bis zu 62 % teurer.</li>
+        <li><strong>Kfz-Steuer Elektro 0 €</strong> — reine E-Autos mit Erstzulassung bis 31.12.2030 sind bis Ende 2035 befreit, maximal zehn Jahre ab Erstzulassung. Danach ermäßigt sich die Steuer um 50 %.</li>
+        <li><strong>THG-Prämie 150 €/Jahr</strong> — die Treibhausgasminderungsquote. Jedes reine E-Auto erzeugt ein Zertifikat, das einmal jährlich über einen Vermarkter verkauft wird, Frist ist der 15. November; Plug-in-Hybride sind ausgeschlossen. Der Preis folgt dem Quotenmarkt und ist seit der Einführung stark gefallen: 2022 noch 250 bis 400 €, 2023 etwa 200 bis 300 €, 2024 rund 100 €, 2025 zwischen 70 und 100 €. Für 2026 nennen Anbieter 100 bis 180 €; die EU-Richtlinie RED III könnte den Satz wieder anheben, der maßgebliche Umrechnungsfaktor je Fahrzeug stand bei Erstellung dieses Tools aber noch aus. Im Modell mindert die Prämie den Energieblock, weil sie wirtschaftlich ein Rabatt auf den gefahrenen Kilometer ist: bei 2.800 kWh im Jahr entspricht sie rund 5,4 ct/kWh.</li>
+        <li><strong>Autogas 1,10 €/l</strong> — Durchschnitt Mitte September 2026 (AutoScout24 und myLPG.eu, zitiert von motor.com.de). Mehrverbrauch gegenüber Benzin 20 %, laut ADAC 10 bis 30 %.</li>
+        <li><strong>Plug-in-Hybrid 45 % elektrisch</strong> — Fraunhofer ISI/ICCT, reale Nutzung privater Plug-in-Hybride in Europa 45 bis 49 %. Startwerte 6,5 l/100 km im Benzinbetrieb und 20 kWh/100 km elektrisch.</li>
+        <li><strong>Ladeverluste 12 %</strong> — typisch für Wechselstromladen an der Wallbox; am Schnelllader geringer, an der Schuko-Steckdose höher.</li>
+        <li><strong>Restwert 38 %</strong> — voreingestellt für jedes neu angelegte Fahrzeug, nach fünf Jahren. Belastbar ist die Datenlage nicht: Die einzige dokumentierte Institutsprognose stammt von Bähr &amp; Fess (August 2025, mit Focus Online) und nennt für ein Tesla Model Y Standardreichweite 55,2 % nach <em>vier</em> Jahren zum Händlerverkaufspreis. Für fünf Jahre kursieren 41 bis 50 %. Portalauswertungen sehen das Model 3 nach 36 Monaten bei 40 bis 46 % Verlust und damit 5 bis 10 Prozentpunkte schlechter als einen vergleichbaren Verbrenner. Ob sich der Verfall stabilisiert hat, ist unter den Quellen umstritten — für den Gesamtmarkt ja, für das Model 3 mit zuletzt −14 % im Jahresvergleich eher nicht. Prüfe den Wert für dein Modell selbst; er ist der größte Hebel der ganzen Rechnung.</li>
+        <li><strong>Inspektionskosten</strong> — ADAC-Erhebung Januar 2026: 94 Kostenvoranschläge bei BMW, Dacia, Hyundai, Mercedes und VW in Hamburg, Köln und München. E-Autos rund ein Drittel günstiger als der vergleichbare Verbrenner; BMW i4 527 € gegen M440i 1.054 € in Hamburg. Ausnahme Dacia: dort war der Verbrenner 43 % günstiger. Zu den Intervallen der einzelnen Hersteller gibt es keine belastbare öffentliche Übersicht — VW nennt für die ID-Reihe zwei Jahre, BMW beschreibt die Wartung als bedarfsorientiert, für Mercedes und Hyundai fand ich gar keine Angabe. Im Zweifel steht das Intervall im Serviceheft.</li>
+        <li><strong>Verschleißkurve 61 / 137 / 226 €</strong> — DAT-Report 2025, Verschleiß-Reparaturkosten nach Fahrzeugalter (bis 3 / 3–6 / ab 6 Jahre). Bezugsgröße der Kurve: 13.000 km normale Jahresfahrleistung, im Feld anpassbar.</li>
+      </ul>
+      <h3>Was bewusst nicht drin ist</h3>
+      <ul>
+        <li>Steuerliche Behandlung als Firmenwagen (Vorsteuer, 0,25-%-Regel) — verschiebt das Ergebnis deutlich zugunsten des E-Autos.</li>
+        <li>Stellplatz- und Garagenkosten, sofern sie sich zwischen den Fahrzeugen nicht unterscheiden.</li>
+        <li>Risiken, die sich schlecht in Euro fassen lassen: Batteriealterung jenseits der Garantie, Restwertunsicherheit, Reparaturrisiko bei großen Motoren. Die Reparaturrücklage ist der Platz, an dem sich so etwas grob abbilden lässt.</li>
+      </ul>
+      <p class="hint">Diese Berechnung ersetzt keine Steuer- oder Finanzberatung. Alle Preise sind Momentaufnahmen und veralten — die Standardwerte sind Startpunkte, keine Wahrheit. Die Berechnung folgt deutschen Regeln (Steuern, Förderungen, HU).</p>
+    `;
+
+    const METHOD_EN = `
+      <h3>Source of the default values (as of September 2026)</h3>
+      <ul>
+        <li><strong>Super E10 €2.31/l, diesel €2.47/l</strong> — ADAC daily average of 17 Sep 2026, both all-time highs. Super E5 is around 5–6 ct more.</li>
+        <li><strong>Household electricity €0.32/kWh</strong> — between the BDEW average across all contracts (37.0 ct) and the current average for existing customers (31.1 ct). Enter your own unit price.</li>
+        <li><strong>Feed-in tariff 32 ct/kWh, 5 more years</strong> — set for a system commissioned in 2011. The tariff runs for 20 full calendar years plus the year of commissioning, so it ends on 31 Dec 2031. After that the follow-on rule at the annual solar market value applies (2025: 4.51 ct/kWh, minus marketing costs), valid until the end of 2032. For <em>new systems</em>, on the other hand, 7.70 ct/kWh surplus feed-in up to 10 kWp applies (commissioning 1 Aug 2026 to 31 Jan 2027) — if you're calculating a new system, enter this value and set the remaining term to 20.</li>
+        <li><strong>Fast charging €0.59/kWh, AC €0.49/kWh</strong> — according to ADAC, power on the road is rarely available below 50 ct; ad hoc without a contract up to 62 % more expensive.</li>
+        <li><strong>Vehicle tax electric €0</strong> — fully electric cars first registered by 31 Dec 2030 are exempt until the end of 2035, at most ten years from first registration. After that the tax is reduced by 50 %.</li>
+        <li><strong>GHG quota bonus €150/year</strong> — the greenhouse gas reduction quota (THG-Quote). Every fully electric car generates a certificate that is sold once a year via a trader; the deadline is 15 November; plug-in hybrids are excluded. The price follows the quota market and has fallen sharply since its introduction: 2022 still €250 to €400, 2023 about €200 to €300, 2024 around €100, 2025 between €70 and €100. For 2026 providers quote €100 to €180; the EU directive RED III could raise the rate again, but the relevant conversion factor per vehicle was still pending when this tool was created. In the model the bonus reduces the energy block, because economically it is a discount on the kilometres driven: at 2,800 kWh a year it corresponds to around 5.4 ct/kWh.</li>
+        <li><strong>LPG €1.10/l</strong> — average mid-September 2026 (AutoScout24 and myLPG.eu, quoted by motor.com.de). Extra consumption compared with petrol 20 %, according to ADAC 10 to 30 %.</li>
+        <li><strong>Plug-in hybrid 45 % electric</strong> — Fraunhofer ISI/ICCT, real-world use of private plug-in hybrids in Europe 45 to 49 %. Starting values 6.5 l/100 km in petrol mode and 20 kWh/100 km electric.</li>
+        <li><strong>Charging losses 12 %</strong> — typical for AC charging at a wallbox; lower at a fast charger, higher at a household socket.</li>
+        <li><strong>Residual value 38 %</strong> — default for every newly added vehicle, after five years. The data is not robust: the only documented institute forecast comes from Bähr &amp; Fess (August 2025, with Focus Online) and gives 55.2 % after <em>four</em> years at dealer sale price for a Tesla Model Y Standard Range. For five years, figures of 41 to 50 % are circulating. Portal analyses put the Model 3 at a 40 to 46 % loss after 36 months, i.e. 5 to 10 percentage points worse than a comparable combustion car. Whether the decline has stabilised is disputed among the sources — for the market as a whole yes, for the Model 3 with most recently −14 % year on year rather not. Check the value for your model yourself; it is the biggest lever in the whole calculation.</li>
+        <li><strong>Inspection costs</strong> — ADAC survey January 2026: 94 cost estimates from BMW, Dacia, Hyundai, Mercedes and VW in Hamburg, Cologne and Munich. EVs around a third cheaper than the comparable combustion car; BMW i4 €527 against M440i €1,054 in Hamburg. Exception Dacia: there the combustion car was 43 % cheaper. There is no reliable public overview of the individual manufacturers' intervals — VW states two years for the ID series, BMW describes servicing as need-based, for Mercedes and Hyundai I found no information at all. If in doubt, the interval is in the service booklet.</li>
+        <li><strong>Wear curve €61 / €137 / €226</strong> — DAT Report 2025, wear repair costs by vehicle age (up to 3 / 3–6 / from 6 years). Reference for the curve: 13,000 km normal annual mileage, adjustable in the field.</li>
+      </ul>
+      <h3>What is deliberately not included</h3>
+      <ul>
+        <li>Tax treatment as a company car (input tax, 0.25 % rule) — shifts the result considerably in favour of the EV.</li>
+        <li>Parking and garage costs, insofar as they don't differ between the vehicles.</li>
+        <li>Risks that are hard to express in euros: battery ageing beyond the warranty, residual value uncertainty, repair risk with large engines. The repair reserve is the place where such things can be roughly reflected.</li>
+      </ul>
+      <p class="hint">This calculation does not replace tax or financial advice. All prices are snapshots and become outdated — the default values are starting points, not the truth. The calculation follows German rules (taxes, subsidies, inspections).</p>
+    `;
+
+    function render() {
+      const isEn = document.documentElement.lang === "en";
+      document.title = isEn ? "Default values – Car cost calculator" : "Standardwerte – Autokosten-Rechner";
+      document.getElementById("content").innerHTML = isEn ? METHOD_EN : METHOD_DE;
+      document.getElementById("back-btn").innerHTML = isEn ? "&larr; Back to calculator" : "&larr; Zurück zum Rechner";
+      document.getElementById("lang-btn").textContent = isEn ? "Deutsch" : "English";
+    }
+
+    document.getElementById("lang-btn").addEventListener("click", () => {
+      const next = document.documentElement.lang === "en" ? "de" : "en";
+      document.documentElement.lang = next;
+      try { localStorage.setItem("autokosten:lang", next); } catch (e) {}
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
